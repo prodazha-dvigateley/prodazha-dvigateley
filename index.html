@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DVIZHOK — двигатели любых типов: бензиновые, дизельные, ретро</title>
+  <meta name="description" content="DVIZHOK — магазин двигателей: бензиновые и дизельные моторы для легковых авто, мотоциклов, грузовиков и спецтехники. Подбор по VIN за 1 день, гарантия до 24 месяцев.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Тема применяется до отрисовки, чтобы не было вспышки неправильной темы */
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('dvizhok-theme'); } catch (e) {}
+      if (!saved) saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+    })();
+  </script>
+
+  /* ==== Кабинет: вкладки и сообщения ==== */
+  .auth-tabs { display: flex; gap: 10px; margin: 14px 0 18px; }
+  .auth-tabs .btn { flex: 1; }
+  .auth-msg { display: block; margin-top: 10px; font-size: 14px; min-height: 18px; }
+  .auth-msg.err { color: #e5484d; }
+  .auth-msg.ok { color: #2eb872; }
+</head>
+<body>
+
+  <!-- Прелоадер с фото двигателя -->
+  <div class="preloader" id="preloader">
+    <div class="preloader__inner">
+      <div class="preloader__photo">
+        <img src="https://avatars.mds.yandex.net/i?id=5a5c5cfc1ad772ef44a4f4a1acb9484b88855809-5520044-images-thumbs&n=13" alt="Двигатель" loading="eager">
+      </div>
+      <div class="preloader__logo">DVIZH<span class="accent">OK</span></div>
+      <div class="preloader__rings"><span></span><span></span></div>
+      <div class="preloader__text">Прогреваем двигатель…</div>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#home" class="logo">
+        <span class="logo__mark">D</span>
+        <span class="logo__text">DVIZHOK<small>двигатели любых типов</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#home" class="nav__link" data-route="home">Главная</a>
+        <a href="#catalog" class="nav__link" data-route="catalog">Каталог</a>
+        <a href="#delivery" class="nav__link" data-route="delivery">Доставка</a>
+        <a href="#request" class="nav__link" data-route="request">Заявка</a>
+        <a href="#account" class="nav__link" data-route="account">Кабинет</a>
+      </nav>
+      <div class="header__actions">
+        <button type="button" id="themeToggle" class="theme-toggle" aria-label="Переключить тему" title="Светлая / тёмная тема">
+          <span class="theme-toggle__sun">☀️</span>
+          <span class="theme-toggle__moon">🌙</span>
+          <span class="theme-toggle__knob"></span>
+        </button>
+        <button type="button" id="cartBtn" class="cart-btn" aria-label="Корзина">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.4"/><circle cx="19" cy="21" r="1.4"/><path d="M2.5 3h2.6L7.4 15.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H5.2"/></svg>
+          <span class="cart-btn__count" id="cartCount">0</span>
+        </button>
+        <a href="#request" class="btn btn--primary btn--sm header__cta">Запросить КП</a>
+        <button type="button" class="burger" id="burger" aria-label="Меню">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= РАЗДЕЛ: ГЛАВНАЯ ================= -->
+    <section class="page is-active" id="page-home">
+
+      <!-- Герой с фоновым фото двигателя -->
+      <div class="hero">
+        <div class="hero__bg" aria-hidden="true">
+          <img src="https://avatars.mds.yandex.net/i?id=bb5c1f3d3b64628af6d9cb06e0ce08eb_l-9224110-images-thumbs&ref=rim&n=13&w=1920&h=1000" alt="" loading="eager">
+        </div>
+        <div class="container hero__inner">
+          <div class="hero__content">
+            <span class="badge badge--info">Двигатели для авто, мото, грузовиков и спецтехники</span>
+            <h1 class="hero__title">Двигатели любых типов<br><span class="accent">бензин, дизель, ретро</span></h1>
+            <p class="hero__text">Легковые, грузовые и промышленные моторы в наличии и под заказ. Подбор по VIN за 1 день, проверка компрессией перед отправкой, гарантия до 24 месяцев.</p>
+            <div class="hero__actions">
+              <a href="#catalog" class="btn btn--primary">Смотреть каталог</a>
+              <a href="#request" class="btn btn--secondary">Подобрать по VIN</a>
+            </div>
+            <ul class="hero__stats">
+              <li><b>1 400+</b><span>двигателей продано</span></li>
+              <li><b>12 лет</b><span>на рынке запчастей</span></li>
+              <li><b>24 мес.</b><span>гарантия на мотор</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд-шоу хитов -->
+      <section class="showcase section" id="showcase">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="badge badge--info">Слайд-шоу</span>
+              <h2>Хиты каталога</h2>
+            </div>
+            <a href="#catalog" class="btn btn--secondary btn--sm">Весь каталог</a>
+          </div>
+          <div class="slider" id="slider">
+            <div class="slider__track" id="sliderTrack"></div>
+            <button type="button" class="slider__arrow slider__arrow--prev" id="sliderPrev" aria-label="Предыдущий слайд">‹</button>
+            <button type="button" class="slider__arrow slider__arrow--next" id="sliderNext" aria-label="Следующий слайд">›</button>
+            <div class="slider__dots" id="sliderDots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Услуги -->
+      <section class="services section" id="services">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="badge">Услуги</span>
+              <h2>Как мы работаем</h2>
+            </div>
+          </div>
+          <div class="services__grid">
+            <article class="service-card">
+              <div class="service-card__icon">🔍</div>
+              <h3>Подбор по VIN</h3>
+              <p>Пришлите VIN — за один день подберём двигатель, проверим совместимость и пришлём КП с ценами.</p>
+            </article>
+            <article class="service-card">
+              <div class="service-card__icon">🧪</div>
+              <h3>Тест перед отправкой</h3>
+              <p>Замер компрессии по цилиндрам, проверка ГРМ и турбины. Видеоотчёт о работе мотора прилагаем.</p>
+            </article>
+            <article class="service-card">
+              <div class="service-card__icon">🚚</div>
+              <h3>Доставка по РФ</h3>
+              <p>Отправляем транспортными компаниями в жёсткой обрешётке. По Тюмени — доставка до гаража бесплатно.</p>
+            </article>
+            <article class="service-card">
+              <div class="service-card__icon">🛡️</div>
+              <h3>Гарантия до 24 мес.</h3>
+              <p>На контрактные моторы — 12 месяцев, на восстановленные — до 24. Обмен без споров при браке.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- О компании -->
+      <section class="about section" id="about">
+        <div class="container about__inner">
+          <div class="about__content">
+            <span class="badge">О компании</span>
+            <h2>12 лет крутим моторы</h2>
+            <p>DVIZHOK — магазин двигателей из Тюмени. Снимаем моторы с автомобилей-доноров на собственной разборке, восстанавливаем и проверяем их на стенде. Отправляем по всей России, консультируем установщиков по навесному оборудованию.</p>
+            <ul class="about__list">
+              <li>Собственная разборка и стенд проверки</li>
+              <li>Более 400 моторов на складе</li>
+              <li>Работаем с частниками, СТО и автопарками</li>
+            </ul>
+            <a href="#request" class="btn btn--primary">Задать вопрос</a>
+          </div>
+          <div class="about__photo">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyBQA2buGyCEUqejOnsVyEH9mkFsqRWaVJE4XHd4cXCQ&s=10" alt="Дизельный двигатель ЯМЗ-652 на складе" loading="lazy">
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- ================= РАЗДЕЛ: КАТАЛОГ ================= -->
+    <section class="page" id="page-catalog">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <span class="badge">Каталог</span>
+            <h2>Двигатели в наличии</h2>
+          </div>
+          <span class="catalog-count" id="catCount">Найдено: 0</span>
+        </div>
+        <div class="catalog-layout">
+          <aside class="filters-panel" id="filtersPanel">
+            <h3>Фильтры</h3>
+            <div class="filter-field">
+              <label for="fq">Поиск</label>
+              <input type="text" id="fq" placeholder="Название, модель…">
+            </div>
+            <div class="filter-field">
+              <label for="fCat">Тип техники</label>
+              <select id="fCat">
+                <option value="all">Все</option>
+                <option value="auto">Автомобили</option>
+                <option value="moto">Мотоциклы</option>
+                <option value="truck">Грузовые</option>
+                <option value="industrial">Спецтехника</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="fType">Тип двигателя</label>
+              <select id="fType">
+                <option value="all">Все</option>
+                <option value="petrol">Бензиновые</option>
+                <option value="diesel">Дизельные</option>
+                <option value="retro">Ретро</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label>Цена, ₽</label>
+              <div class="filter-pair">
+                <input type="number" id="fPriceMin" placeholder="от" min="0">
+                <input type="number" id="fPriceMax" placeholder="до" min="0">
+              </div>
+            </div>
+            <div class="filter-field">
+              <label>Мощность, л.с.</label>
+              <div class="filter-pair">
+                <input type="number" id="fPowerMin" placeholder="от" min="0">
+                <input type="number" id="fPowerMax" placeholder="до" min="0">
+              </div>
+            </div>
+            <div class="filter-field">
+              <label>Объём, л</label>
+              <div class="filter-pair">
+                <input type="number" id="fVolMin" placeholder="от" min="0" step="0.1">
+                <input type="number" id="fVolMax" placeholder="до" min="0" step="0.1">
+              </div>
+            </div>
+            <div class="filter-field">
+              <label>Год выпуска</label>
+              <div class="filter-pair">
+                <input type="number" id="fYearMin" placeholder="от" min="1900" max="2030">
+                <input type="number" id="fYearMax" placeholder="до" min="1900" max="2030">
+              </div>
+            </div>
+            <div class="filter-field">
+              <label for="fSort">Сортировка</label>
+              <select id="fSort">
+                <option value="name-asc">По названию А→Я</option>
+                <option value="name-desc">По названию Я→А</option>
+                <option value="price-asc">Цена: сначала дешевле</option>
+                <option value="price-desc">Цена: сначала дороже</option>
+                <option value="power-desc">Мощность: сначала сильнее</option>
+                <option value="year-desc">Год: сначала новее</option>
+                <option value="year-asc">Год: сначала старше</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn--secondary btn--wide" id="fReset">Сбросить фильтры</button>
+          </aside>
+          <div class="catalog-main">
+            <div class="grid" id="grid"></div>
+            <p class="catalog__empty" id="catalogEmpty" hidden>Под ваш фильтр ничего не нашлось — попробуйте ослабить условия или сбросить фильтры.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= РАЗДЕЛ: СТРАНИЦА ТОВАРА ================= -->
+    <section class="page" id="page-product">
+      <div class="container section">
+        <nav class="breadcrumbs" id="pdCrumbs" aria-label="Хлебные крошки"></nav>
+        <div id="pdContent"></div>
+      </div>
+    </section>
+
+    <!-- ================= РАЗДЕЛ: ЗАЯВКА ================= -->
+    <section class="page" id="page-request">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <span class="badge">КП за 1 день</span>
+            <h2>Подберём двигатель под ваш VIN</h2>
+          </div>
+        </div>
+        <div class="request__inner">
+          <div class="request__content">
+            <p>Оставьте контакты и опишите задачу — вернёмся с коммерческим предложением в течение рабочего дня. Если вы уже заполняли профиль в кабинете, имя и телефон подставятся сами.</p>
+            <ul class="request__list">
+              <li>Подбор по VIN за 1 день</li>
+              <li>Проверка компрессией перед отправкой</li>
+              <li>Гарантия до 24 месяцев</li>
+              <li>Доставка по всей России</li>
+            </ul>
+            <div class="request__contacts">
+              <a href="tel:+73452200000">+7 (3452) 20-00-00</a>
+              <a href="mailto:sale@dvizhok.ru">sale@dvizhok.ru</a>
+            </div>
+          </div>
+          <form class="request__form" id="requestForm" novalidate>
+            <div class="field">
+              <label for="rfName">Ваше имя</label>
+              <input type="text" id="rfName" name="name" placeholder="Иван" autocomplete="name">
+              <span class="field__error">Укажите имя</span>
+            </div>
+            <div class="field">
+              <label for="rfPhone">Телефон</label>
+              <input type="tel" id="rfPhone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+              <span class="field__error">Введите корректный телефон (от 10 цифр)</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="rfType">Тип техники</label>
+                <select id="rfType" name="type">
+                  <option>Автомобиль</option>
+                  <option>Мотоцикл</option>
+                  <option>Грузовик</option>
+                  <option>Спецтехника</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="rfEngine">Двигатель</label>
+                <select id="rfEngine" name="engine">
+                  <option>Бензиновый</option>
+                  <option>Дизельный</option>
+                  <option>Ретро</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rfCar">Модель / VIN</label>
+              <input type="text" id="rfCar" name="car" placeholder="Toyota Mark II, VIN…">
+              <span class="field__error">Напишите, какой двигатель нужен</span>
+            </div>
+            <div class="field">
+              <label for="rfComment">Комментарий</label>
+              <textarea id="rfComment" name="comment" rows="3" placeholder="Бюджет, сроки, пожелания…"></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary btn--wide">Получить КП</button>
+            <p class="request__note">Отправляя форму, вы соглашаетесь с обработкой персональных данных.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= РАЗДЕЛ: ДОСТАВКА ================= -->
+    <section class="page" id="page-delivery">
+      <div class="dlv">
+        <div class="container">
+          <div class="dlv-panel">
+            <div class="dlv-intro">
+              <h1 class="dlv-title">Доставка двигателей <span>по всей России</span></h1>
+              <p class="dlv-sub">Жёсткая обрешётка, страховка груза и видеоотчёт перед отправкой. По Тюмени привозим до гаража бесплатно.</p>
+              <ul class="dlv-facts">
+                <li><b>0&nbsp;₽</b><span>по Тюмени</span></li>
+                <li><b>1–7 дней</b><span>по России</span></li>
+                <li><b>100%</b><span>груз застрахован</span></li>
+              </ul>
+            </div>
+            <div class="dlv-calc" id="dlvCalc">
+              <h2>Калькулятор доставки</h2>
+              <p class="dlv-note">Выберите параметры — цена и срок пересчитаются сразу, без звонка и ожидания.</p>
+              <div class="field">
+                <label for="dcZone">Куда отправляем</label>
+                <select id="dcZone">
+                  <option value="tyumen">Тюмень и пригород</option>
+                  <option value="ural">Урал и Западная Сибирь</option>
+                  <option value="europe">Европейская часть России</option>
+                  <option value="dv">Дальний Восток и Крайний Север</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dcWeight">Вес груза</label>
+                <select id="dcWeight">
+                  <option value="w1">Мото / лёгкий мотор — до 150 кг</option>
+                  <option value="w2" selected>Легковой / V8 — 150–400 кг</option>
+                  <option value="w3">Грузовой дизель — 400–1000 кг</option>
+                  <option value="w4">Промышленный — свыше 1 т</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dcMode">Способ доставки</label>
+                <select id="dcMode">
+                  <option value="term">До терминала транспортной компании</option>
+                  <option value="door">До двери / до гаража</option>
+                  <option value="self">Самовывоз со склада</option>
+                </select>
+              </div>
+              <div class="dlv-result">
+                <div class="dlv-result__row"><span>Стоимость</span><b id="dcPrice">—</b></div>
+                <div class="dlv-result__row"><span>Срок в пути</span><b id="dcDays">—</b></div>
+              </div>
+              <button type="button" class="dlv-submit" id="dcCartBtn">Выбрать двигатель</button>
+              <p class="dlv-agree">Расчёт ориентировочный: упаковка в обрешётку и страховка включены, точную стоимость подтверждаем при оформлении заказа.</p>
+            </div>
+          </div>
+          <div class="dlv-routes">
+            <div><b>Тюмень и пригород</b><span>в день отправки — бесплатно</span></div>
+            <div><b>Урал и Сибирь</b><span>1–3 дня — от 3 000 ₽</span></div>
+            <div><b>Европейская часть</b><span>3–5 дней — от 5 000 ₽</span></div>
+            <div><b>Дальний Восток</b><span>5–7 дней — по тарифам ТК</span></div>
+          </div>
+          <p class="dlv-routes-note">Отправляем Деловыми Линиями, ПЭК и СДЭК. Точную стоимость считаем по адресу и весу из заявки.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= РАЗДЕЛ: КАБИНЕТ ================= -->
+    <section class="page" id="page-account">
+      <div class="container section">
+        <div class="section-head">
+          <div>
+            <span class="badge">Кабинет</span>
+            <h2>Личный кабинет</h2>
+          </div>
+        </div>
+
+        <div class="account" id="accountRoot">
+          <!-- Вход / регистрация -->
+          <div class="account-auth" id="authPanel">
+            <div class="account-card account-card--form">
+              <h3>Личный кабинет</h3>
+              <p class="muted">Демо-режим: данные хранятся только в вашем браузере, ничего не отправляется на сервер.</p>
+              <div class="auth-tabs">
+                <button type="button" class="btn btn--primary" id="tabLogin">Вход</button>
+                <button type="button" class="btn btn--ghost" id="tabReg">Регистрация</button>
+              </div>
+
+              <!-- ФОРМА ВХОДА -->
+              <form id="loginForm" novalidate>
+                <div class="field">
+                  <label for="lgPhone">Телефон</label>
+                  <input type="tel" id="lgPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+                </div>
+                <div class="field">
+                  <label for="lgPass">Пароль</label>
+                  <input type="password" id="lgPass" placeholder="••••••" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn--primary btn--wide">Войти</button>
+                <span class="auth-msg" id="loginMsg"></span>
+              </form>
+
+              <!-- ФОРМА РЕГИСТРАЦИИ -->
+              <form id="regForm" novalidate hidden>
+                <div class="field">
+                  <label for="rgName">Ваше имя</label>
+                  <input type="text" id="rgName" placeholder="Иван" autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="rgPhone">Телефон</label>
+                  <input type="tel" id="rgPhone" placeholder="+7 (900) 123-45-67" autocomplete="tel">
+                </div>
+                <div class="field">
+                  <label for="rgPass">Пароль</label>
+                  <input type="password" id="rgPass" placeholder="••••••" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn--primary btn--wide">Зарегистрироваться</button>
+                <span class="auth-msg" id="regMsg"></span>
+              </form>
+            </div>
+          </div>
+
+          <!-- Профиль -->
+          <div class="account-profile" id="profilePanel" hidden>
+            <div class="account-head">
+              <div class="avatar" id="accAvatar">Д</div>
+              <div class="account-head__info">
+                <h3 id="accName">—</h3>
+                <p id="accPhone" class="muted">—</p>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="logoutBtn">Выйти</button>
+            </div>
+            <div class="account-stats" id="accStats"></div>
+            <div class="account-grid">
+              <div class="account-card">
+                <h3>Профиль</h3>
+                <div class="field">
+                  <label for="efName">Имя</label>
+                  <input type="text" id="efName">
+                  <span class="field__error">Укажите имя</span>
+                </div>
+                <div class="field">
+                  <label for="efPhone">Телефон</label>
+                  <input type="tel" id="efPhone">
+                  <span class="field__error">Телефон от 10 цифр</span>
+                </div>
+                <button type="button" class="btn btn--primary" id="profileSave">Сохранить</button>
+              </div>
+              <div class="account-card">
+                <h3>Мои заявки</h3>
+                <div class="acc-requests" id="accRequests"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__col footer__brand">
+        <a href="#home" class="logo">
+          <span class="logo__mark">D</span>
+          <span class="logo__text">DVIZHOK<small>двигатели любых типов</small></span>
+        </a>
+        <p>Магазин двигателей: легковые, грузовые и промышленные моторы с гарантией и проверкой перед отправкой.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Каталог</h4>
+        <a href="#catalog?cat=auto">Для автомобилей</a>
+        <a href="#catalog?cat=moto">Для мотоциклов</a>
+        <a href="#catalog?cat=truck">Для грузовиков</a>
+        <a href="#catalog?cat=industrial">Для спецтехники</a>
+      </div>
+      <div class="footer__col">
+        <h4>Разделы</h4>
+        <a href="#delivery">Доставка</a>
+        <a href="#request">Заявка на подбор</a>
+        <a href="#account">Личный кабинет</a>
+        <a href="#home">О компании</a>
+      </div>
+      <div class="footer__col">
+        <h4>Контакты</h4>
+        <a href="tel:+73452200000">+7 (3452) 20-00-00</a>
+        <a href="mailto:sale@dvizhok.ru">sale@dvizhok.ru</a>
+        <p>г. Тюмень, ул. Авторемонтная, 1</p>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 DVIZHOK. Все права защищены.</span>
+      <span>Двигатель найдётся на всё 🛠️</span>
+    </div>
+  </footer>
+
+  <!-- Корзина -->
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+  <aside class="cart" id="cart" aria-label="Корзина">
+    <div class="cart__head">
+      <h3>Корзина</h3>
+      <button type="button" class="cart__close" id="cartClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="cart__items" id="cartItems"></div>
+    <div class="cart__empty" id="cartEmpty">
+      <div class="cart__empty-icon">🧰</div>
+      <p>В корзине пока пусто.<br>Добавьте двигатель из каталога!</p>
+    </div>
+    <div class="cart__foot">
+      <div class="cart__total"><span>Итого:</span><b id="cartTotal">0 ₽</b></div>
+      <div class="cart__fields">
+        <div class="field field--compact">
+          <input type="text" id="cartName" placeholder="Контактное лицо">
+          <span class="field__error">Укажите имя</span>
+        </div>
+        <div class="field field--compact">
+          <input type="tel" id="cartPhone" placeholder="Телефон">
+          <span class="field__error">Введите телефон (от 10 цифр)</span>
+        </div>
+      </div>
+      <button type="button" id="cartCheckout" class="btn btn--primary btn--wide" disabled>Оформить заявку</button>
+      <p class="cart__hint" id="cartHint">Добавьте двигатели, чтобы оформить заявку</p>
+    </div>
+  </aside>
+
+  <!-- Модальное окно -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <button type="button" class="modal__close" id="modalClose" aria-label="Закрыть">✕</button>
+      <h3 id="modalTitle">Заявка принята!</h3>
+      <p id="modalText">Мы свяжемся с вами в течение рабочего дня и пришлём КП.</p>
+      <button type="button" class="btn btn--primary" id="modalOk">Хорошо</button>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="script.js"></script>
+
+<script>
+/* ===== Кабинет DVIZHOK: независимая логика входа и регистрации ===== */
+(function () {
+  'use strict';
+
+  /* 1. Убираем старые обработчики script.js внутри кабинета,
+        чтобы они не конфликтовали с новыми формами. */
+  var root = document.getElementById('accountRoot');
+  if (root) root = root.parentNode.replaceChild(root.cloneNode(true), root) || document.getElementById('accountRoot');
+
+  var authPanel    = document.getElementById('authPanel');
+  var profilePanel = document.getElementById('profilePanel');
+  var tabLogin = document.getElementById('tabLogin');
+  var tabReg   = document.getElementById('tabReg');
+  var loginForm = document.getElementById('loginForm');
+  var regForm   = document.getElementById('regForm');
+  if (!root || !authPanel || !profilePanel || !loginForm || !regForm) return;
+
+  var USERS_KEY = 'dvizhok_users';
+  var SESS_KEY  = 'dvizhok_session';
+
+  function loadUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch (e) { return {}; } }
+  function saveUsers(u) { try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {} }
+
+  function msg(el, text, ok) {
+    el.textContent = text;
+    el.className = 'auth-msg ' + (ok ? 'ok' : 'err');
+  }
+
+  /* Телефон: убираем всё, кроме цифр, и приводим к 11 знакам вида 8XXXXXXXXXX */
+  function normPhone(raw) {
+    var d = String(raw).replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '7') d = '8' + d.slice(1);
+    if (d.length === 10 && (d[0] === '9' || d[0] === '3' || d[0] === '4' || d[0] === '8')) d = '8' + d;
+    return d;
+  }
+  function phoneOk(d) { return d.length === 11 && d[0] === '8'; }
+
+  /* 2. Переключение вкладок */
+  function showTab(which) {
+    var login = which === 'login';
+    loginForm.hidden = !login;
+    regForm.hidden = login;
+    tabLogin.className = 'btn ' + (login ? 'btn--primary' : 'btn--ghost');
+    tabReg.className = 'btn ' + (login ? 'btn--ghost' : 'btn--primary');
+    document.getElementById('loginMsg').textContent = '';
+    document.getElementById('regMsg').textContent = '';
+  }
+  tabLogin.addEventListener('click', function () { showTab('login'); });
+  tabReg.addEventListener('click', function () { showTab('reg'); });
+
+  /* 3. Регистрация */
+  regForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var out = document.getElementById('regMsg');
+    var name = document.getElementById('rgName').value.trim();
+    var phone = normPhone(document.getElementById('rgPhone').value);
+    var pass = document.getElementById('rgPass').value;
+
+    if (name.length < 2) return msg(out, 'Укажите имя (минимум 2 буквы)');
+    if (pass.length < 4) return msg(out, 'Пароль — минимум 4 символа');
+    if (!phoneOk(phone)) return msg(out, 'Телефон от 10 цифр, например +7 (900) 123-45-67');
+
+    var users = loadUsers();
+    if (users[phone]) return msg(out, 'Такой телефон уже зарегистрирован — переключитесь на «Вход»');
+
+    users[phone] = { name: name, pass: pass, phone: phone };
+    saveUsers(users);
+    msg(out, 'Аккаунт создан! Теперь нажмите «Войти»', true);
+
+    /* сразу переключаем на вход, телефон уже вписан */
+    document.getElementById('lgPhone').value = phone;
+    document.getElementById('lgPass').value = '';
+    setTimeout(function () { showTab('login'); }, 900);
+  });
+
+  /* 4. Вход */
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var out = document.getElementById('loginMsg');
+    var phone = normPhone(document.getElementById('lgPhone').value);
+    var pass = document.getElementById('lgPass').value;
+
+    if (!phoneOk(phone)) return msg(out, 'Введите телефон от 10 цифр, например +7 (900) 123-45-67');
+
+    var users = loadUsers();
+    var user = users[phone];
+    if (!user) return msg(out, 'Такой телефон не зарегистрирован — сначала нажмите «Регистрация»');
+    if (user.pass !== pass) return msg(out, 'Неверный пароль');
+
+    /* --- успех --- */
+    try { localStorage.setItem(SESS_KEY, phone); } catch (err) {}
+    enterProfile(user, phone);
+  });
+
+  /* 5. Показ профиля и выход */
+  function enterProfile(user, phone) {
+    phone = phone || user.phone;
+    authPanel.hidden = true;
+    profilePanel.hidden = false;
+    var nameEl = document.getElementById('accName');
+    var phoneEl = document.getElementById('accPhone');
+    var avatar = document.getElementById('accAvatar');
+    if (nameEl) nameEl.textContent = user.name;
+    if (phoneEl) phoneEl.textContent = phonePretty(phone);
+    if (avatar) avatar.textContent = user.name.charAt(0).toUpperCase();
+    var efName = document.getElementById('efName');
+    var efPhone = document.getElementById('efPhone');
+    if (efName) efName.value = user.name;
+    if (efPhone) efPhone.value = phonePretty(phone);
+    document.getElementById('loginMsg').textContent = '';
+  }
+
+  function phonePretty(d) {
+    if (d && d.length === 11) return '+7 (' + d.slice(1, 4) + ') ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9);
+    return d || '';
+  }
+
+  var logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', function () {
+    try { localStorage.removeItem(SESS_KEY); } catch (e) {}
+    profilePanel.hidden = true;
+    authPanel.hidden = false;
+  });
+
+  var profileSave = document.getElementById('profileSave');
+  if (profileSave) profileSave.addEventListener('click', function () {
+    var sess = null;
+    try { sess = localStorage.getItem(SESS_KEY); } catch (e) {}
+    if (!sess) return;
+    var users = loadUsers();
+    if (!users[sess]) return;
+    var newName = document.getElementById('efName').value.trim();
+    var newPhone = normPhone(document.getElementById('efPhone').value);
+    if (newName.length >= 2) users[sess].name = newName;
+    if (phoneOk(newPhone)) users[sess].phone = newPhone;
+    saveUsers(users);
+    var user = users[sess];
+    document.getElementById('accName').textContent = user.name;
+    document.getElementById('accPhone').textContent = phonePretty(user.phone);
+    document.getElementById('accAvatar').textContent = user.name.charAt(0).toUpperCase();
+  });
+
+  /* 6. Если пользователь уже входил раньше — сразу показываем профиль */
+  try {
+    var sessPhone = localStorage.getItem(SESS_KEY);
+    if (sessPhone) {
+      var saved = loadUsers()[sessPhone];
+      if (saved) enterProfile(saved, sessPhone);
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
